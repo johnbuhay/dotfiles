@@ -1,0 +1,30 @@
+# brew bundle --file homebrew/Brewfile
+
+brew "ca-certificates" 
+brew "certifi"
+
+brew "gnutls"
+brew "gnupg"
+brew "curl"
+brew "git"
+brew "jq"
+brew "yq"
+
+brew "uv"
+
+cask "visual-studio-code"
+cask "firefox"
+cask "google-chrome"
+cask "zoom"
+# https://support.steelseries.com/hc/en-us/articles/38309668963853-Installing-GG-on-Mac
+cask "steelseries-gg"
+
+cask "font-opendyslexic-nerd-font"
+cask "font-meslo-lg-nerd-font"
+tap "jandedobbeleer/oh-my-posh"
+brew "zsh-autosuggestions"
+brew "zsh-completions"
+brew "zsh-history-substring-search"
+brew "zsh-syntax-highlighting"
+brew "fzf"
+brew "jandedobbeleer/oh-my-posh/oh-my-posh"
