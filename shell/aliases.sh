@@ -1,3 +1,5 @@
+# shellcheck disable=SC2148
+
 # Navigation & Core
 alias ll="ls -lah"
 alias la="ls -A"

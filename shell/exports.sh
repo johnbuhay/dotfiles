@@ -1,3 +1,4 @@
+# shellcheck disable=SC2148
 # Shared POSIX environment variables (macOS & Ubuntu)
 export EDITOR="vim"
 export VISUAL="vim"

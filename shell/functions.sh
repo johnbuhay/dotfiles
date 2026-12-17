@@ -1,3 +1,4 @@
+# shellcheck disable=SC2148
 # Run manage-skills against repo (.agents/skills) or fallback to global (~/.agents/skills)
 skills() {
   if [[ -x "./scripts/manage-skills" ]]; then
