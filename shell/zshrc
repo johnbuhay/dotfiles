@@ -1,0 +1,20 @@
+# ~/.zshrc - macOS Apple Silicon (M5) Zsh configuration
+[[ -f "$HOME/.config/shell/exports.sh" ]] && source "$HOME/.config/shell/exports.sh"
+[[ -f "$HOME/.config/shell/aliases.sh" ]] && source "$HOME/.config/shell/aliases.sh"
+[[ -f "$HOME/.config/shell/functions.sh" ]] && source "$HOME/.config/shell/functions.sh"
+
+# History settings
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt HIST_IGNORE_ALL_DUPS HIST_FIND_NO_DUPS SHARE_HISTORY INC_APPEND_HISTORY
+
+# Completion
+autoload -Uz compinit && compinit -C
+
+# kubectl & gh completions if installed
+command -v kubectl >/dev/null 2>&1 && source <(kubectl completion zsh)
+command -v gh >/dev/null 2>&1 && eval "$(gh completion -s zsh)"
+
+# Prompt
+[[ -f "$HOME/.config/shell/prompt.sh" ]] && source "$HOME/.config/shell/prompt.sh"

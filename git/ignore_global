@@ -1,0 +1,10 @@
+.DS_Store
+.env
+.env.*
+!.env.tpl
+!.env.example
+*.pem
+*.key
+*.p12
+kubeconfig*
+.claude/settings.local.json

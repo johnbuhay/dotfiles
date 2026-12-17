@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Run `npx skills` inside an ephemeral container without installing Node.js on macOS."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+DEFAULT_IMAGE = os.environ.get("NPX_SKILLS_IMAGE", "node:22-alpine")
+
+
+def detect_runtime() -> str:
+    override = os.environ.get("CONTAINER_RUNTIME")
+    if override:
+        if shutil.which(override):
+            return override
+        raise RuntimeError(f"CONTAINER_RUNTIME='{override}' not found in PATH")
+    for candidate in ("container", "docker", "podman"):
+        if shutil.which(candidate):
+            return candidate
+    raise RuntimeError("No container runtime found (checked: container, docker, podman)")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Run `npx skills` inside an ephemeral container with zero host Node dependencies."
+    )
+    parser.add_argument("--workdir", default=".", help="Host directory to mount at /workspace")
+    parser.add_argument("--image", default=DEFAULT_IMAGE, help=f"Container image (default: {DEFAULT_IMAGE})")
+    parser.add_argument("--dry-run", action="store_true", help="Print container command without running")
+    parser.add_argument("skills_args", nargs=argparse.REMAINDER, help="Arguments passed to `npx skills`")
+    args = parser.parse_args()
+
+    workdir = Path(args.workdir).resolve()
+    if not workdir.is_dir():
+        print(f"Error: workdir '{workdir}' does not exist", file=sys.stderr)
+        return 1
+
+    runtime = detect_runtime()
+    forwarded = list(args.skills_args)
+    if forwarded and forwarded[0] == "--":
+        forwarded = forwarded[1:]
+
+    cmd = [
+        runtime,
+        "run",
+        "--rm",
+        "-v",
+        f"{workdir}:/workspace",
+        "-w",
+        "/workspace",
+        args.image,
+        "npx",
+        "--yes",
+        "skills",
+        *forwarded,
+    ]
+
+    if args.dry_run:
+        print(" ".join(cmd))
+        return 0
+
+    completed = subprocess.run(cmd, check=False)
+    return completed.returncode
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

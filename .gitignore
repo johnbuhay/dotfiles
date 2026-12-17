@@ -1,4 +1,92 @@
-ssh*
-*work*
-gitconfig
-cleanup_home.sh
+# ==============================================================================
+# 1. Secrets, Credentials & Local Overrides (Critical)
+# ==============================================================================
+
+.env
+.env.*
+!.env.tpl
+!1password/env.tpl
+*.pem
+*.key
+.p12
+.pfx
+secret
+credential
+!agents/skills/security-hygiene/
+
+# Local machine-specific overrides (never commit work/host-specific tweaks)
+
+*.local
+*.local.sh
+*.local.json
+shell/local.sh
+git/config.local
+ssh/config.local
+
+# ==============================================================================
+# 2. Rendered AI Agent Configs & Session State
+# ==============================================================================
+
+# Ignore rendered MCP configs with resolved tokens; commit only templates
+
+.mcp.json
+claude/mcp.json
+!claude/mcp.template.json
+
+# Ignore Claude Code & agent runtime caches, history, and session logs
+
+.claude/projects/
+.claude/todos/
+.claude/statsig/
+.claude/*.jsonl
+.gemini/tmp/
+.cursor/workspaceStorage/
+
+# ==============================================================================
+# 3. Kubernetes, Cloud & SSH Runtime Artifacts
+# ==============================================================================
+
+kubeconfig
+kubeconfig*
+.kubeconfig
+.kube/cache/
+.kube/http-cache/
+ssh/known_hosts
+ssh/controlmasters/
+*.tfstate
+.tfstate.
+.terraform/
+
+# ==============================================================================
+# 4. OS, Editor & Language Tooling Noise
+# ==============================================================================
+
+# macOS
+
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Backups created by install.sh
+
+*.bak
+*.backup
+~
+.dotfiles-backup/
+
+# Python & Go
+
+pycache/
+*.py[cod]
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.venv/
+*.test
+
+# Editors
+
+.vscode/
+*.swp
+*.swo

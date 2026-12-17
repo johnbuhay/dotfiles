@@ -1,0 +1,23 @@
+# ~/.bashrc - Ubuntu Linux Bash configuration
+case $- in
+  *i*) ;;
+  *) return;;
+esac
+
+[[ -f "$HOME/.config/shell/exports.sh" ]] && source "$HOME/.config/shell/exports.sh"
+[[ -f "$HOME/.config/shell/aliases.sh" ]] && source "$HOME/.config/shell/aliases.sh"
+[[ -f "$HOME/.config/shell/functions.sh" ]] && source "$HOME/.config/shell/functions.sh"
+
+HISTCONTROL=ignoreboth:erasedups
+HISTSIZE=50000
+HISTFILESIZE=50000
+shopt -s histappend checkwinsize
+
+if [[ -f /usr/share/bash-completion/bash_completion ]]; then
+  source /usr/share/bash-completion/bash_completion
+fi
+
+command -v kubectl >/dev/null 2>&1 && source <(kubectl completion bash)
+
+# Prompt
+[[ -f "$HOME/.config/shell/prompt.sh" ]] && source "$HOME/.config/shell/prompt.sh"

@@ -1,0 +1,255 @@
+#!/usr/bin/env python3
+"""Zero-dependency CLI to sync, diverge, diff, promote, and validate cross-agent SKILL.md files."""
+
+from __future__ import annotations
+
+import argparse
+import difflib
+import os
+import re
+import shutil
+import sys
+from pathlib import Path
+
+AGENTS: dict[str, str] = {
+    "claude": ".claude/skills",
+    "gemini": ".gemini/skills",
+    "cursor": ".cursor/skills",
+    "copilot": ".github/skills",
+}
+
+GLOBAL_AGENTS: dict[str, str] = {
+    "claude": ".claude/skills",
+    "gemini": ".gemini/skills",
+    "cursor": ".cursor/skills",
+    "copilot": ".copilot/skills",
+}
+
+NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+def get_agent_map(canonical_root: Path) -> dict[str, Path]:
+    base = canonical_root.parent
+    is_home = base.resolve() == Path.home().resolve()
+    mapping = GLOBAL_AGENTS if is_home else AGENTS
+    return {agent: base / rel for agent, rel in mapping.items()}
+
+
+def parse_frontmatter(skill_md: Path) -> tuple[dict[str, str], str]:
+    text = skill_md.read_text(encoding="utf-8")
+    if not text.startswith("---\n"):
+        raise ValueError(f"{skill_md}: missing opening '---' YAML frontmatter")
+    parts = text.split("\n---\n", 1)
+    if len(parts) != 2:
+        raise ValueError(f"{skill_md}: missing closing '---' YAML frontmatter")
+    meta: dict[str, str] = {}
+    for line in parts[0].splitlines()[1:]:
+        if ":" in line and not line.startswith(" "):
+            k, v = line.split(":", 1)
+            meta[k.strip()] = v.strip().strip('"\'')
+    return meta, parts[1]
+
+
+def list_canonical_skills(skills_dir: Path) -> list[str]:
+    if not skills_dir.is_dir():
+        return []
+    return sorted(
+        d.name for d in skills_dir.iterdir() if d.is_dir() and (d / "SKILL.md").is_file()
+    )
+
+
+def cmd_sync(skills_dir: Path, agent_dirs: dict[str, Path], target_skill: str | None) -> int:
+    skills = [target_skill] if target_skill else list_canonical_skills(skills_dir)
+    if not skills:
+        print(f"No canonical skills found in {skills_dir}")
+        return 0
+
+    for skill in skills:
+        src = skills_dir / skill
+        if not (src / "SKILL.md").is_file():
+            print(f"Error: canonical skill '{skill}' not found at {src}", file=sys.stderr)
+            return 1
+        for agent, target_root in agent_dirs.items():
+            target_root.mkdir(parents=True, exist_ok=True)
+            dst = target_root / skill
+            rel_target = os.path.relpath(src, target_root)
+            if dst.is_symlink():
+                if os.readlink(dst) != rel_target:
+                    dst.unlink()
+                    dst.symlink_to(rel_target)
+                    print(f"[updated] {agent}: {dst} -> {rel_target}")
+                else:
+                    print(f"[ok]      {agent}: {skill}")
+            elif dst.exists():
+                print(f"[skip]    {agent}: {skill} (diverged copy)")
+            else:
+                dst.symlink_to(rel_target)
+                print(f"[linked]  {agent}: {dst} -> {rel_target}")
+    return 0
+
+
+def cmd_status(skills_dir: Path, agent_dirs: dict[str, Path]) -> int:
+    skills = list_canonical_skills(skills_dir)
+    if not skills:
+        print(f"No skills found in {skills_dir}")
+        return 0
+    header = f"{'SKILL':<28} " + " ".join(f"{a.upper():<12}" for a in agent_dirs)
+    print(header)
+    print("-" * len(header))
+    for skill in skills:
+        row = [f"{skill:<28}"]
+        for target_root in agent_dirs.values():
+            dst = target_root / skill
+            if dst.is_symlink():
+                state = "linked" if dst.resolve().exists() else "BROKEN"
+            elif dst.is_dir():
+                state = "diverged"
+            else:
+                state = "missing"
+            row.append(f"{state:<12}")
+        print(" ".join(row))
+    return 0
+
+
+def cmd_diverge(skills_dir: Path, agent_dirs: dict[str, Path], skill: str, agent: str) -> int:
+    src = skills_dir / skill
+    if not (src / "SKILL.md").is_file():
+        print(f"Error: canonical skill '{skill}' not found", file=sys.stderr)
+        return 1
+    dst = agent_dirs[agent] / skill
+    if dst.is_symlink():
+        dst.unlink()
+    elif dst.is_dir():
+        print(f"'{skill}' is already diverged for {agent}")
+        return 0
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(src, dst)
+    print(f"Diverged '{skill}' for {agent} at {dst}")
+    return 0
+
+
+def cmd_diff(skills_dir: Path, agent_dirs: dict[str, Path], skill: str, agent: str | None) -> int:
+    canon_md = skills_dir / skill / "SKILL.md"
+    if not canon_md.is_file():
+        print(f"Error: canonical skill '{skill}' not found", file=sys.stderr)
+        return 1
+    agents_to_check = [agent] if agent else list(agent_dirs.keys())
+    found_diff = False
+    for ag in agents_to_check:
+        ag_dir = agent_dirs[ag] / skill
+        ag_md = ag_dir / "SKILL.md"
+        if ag_dir.is_symlink() or not ag_md.is_file():
+            continue
+        diff = list(
+            difflib.unified_diff(
+                canon_md.read_text(encoding="utf-8").splitlines(keepends=True),
+                ag_md.read_text(encoding="utf-8").splitlines(keepends=True),
+                fromfile=f"canonical/{skill}/SKILL.md",
+                tofile=f"{ag}/{skill}/SKILL.md",
+            )
+        )
+        if diff:
+            found_diff = True
+            sys.stdout.writelines(diff)
+    if not found_diff:
+        print(f"No diverged differences for '{skill}'.")
+    return 0
+
+
+def cmd_promote(skills_dir: Path, agent_dirs: dict[str, Path], skill: str, agent: str) -> int:
+    ag_dir = agent_dirs[agent] / skill
+    if ag_dir.is_symlink() or not (ag_dir / "SKILL.md").is_file():
+        print(f"Error: '{skill}' is not a diverged directory for {agent}", file=sys.stderr)
+        return 1
+    canon_dir = skills_dir / skill
+    if canon_dir.exists():
+        shutil.rmtree(canon_dir)
+    shutil.copytree(ag_dir, canon_dir)
+    shutil.rmtree(ag_dir)
+    print(f"Promoted {agent}/{skill} -> canonical")
+    return cmd_sync(skills_dir, agent_dirs, skill)
+
+
+def cmd_check(skills_dir: Path, agent_dirs: dict[str, Path]) -> int:
+    errors: list[str] = []
+    skills = list_canonical_skills(skills_dir)
+    if not skills:
+        errors.append(f"No skills found in {skills_dir}")
+    for skill in skills:
+        if not NAME_RE.match(skill):
+            errors.append(f"Invalid folder name '{skill}': must be kebab-case")
+        skill_md = skills_dir / skill / "SKILL.md"
+        try:
+            meta, _ = parse_frontmatter(skill_md)
+            if meta.get("name") != skill:
+                errors.append(f"{skill_md}: frontmatter name '{meta.get('name')}' != folder '{skill}'")
+            if not meta.get("description"):
+                errors.append(f"{skill_md}: missing description in frontmatter")
+        except ValueError as exc:
+            errors.append(str(exc))
+
+    for agent, target_root in agent_dirs.items():
+        if not target_root.is_dir():
+            continue
+        for entry in target_root.iterdir():
+            if entry.is_symlink() and not entry.resolve().exists():
+                errors.append(f"Broken symlink in {agent}: {entry} -> {os.readlink(entry)}")
+
+    if errors:
+        for err in errors:
+            print(f"ERROR: {err}", file=sys.stderr)
+        return 1
+    print(f"OK: {len(skills)} canonical skills validated cleanly.")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Manage cross-agent SKILL.md repositories.")
+    parser.add_argument(
+        "--root",
+        default=".agents",
+        help="Path to canonical .agents directory (default: .agents)",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_sync = sub.add_parser("sync", help="Symlink canonical skills into agent folders")
+    p_sync.add_argument("skill", nargs="?", help="Optional single skill name")
+
+    sub.add_parser("status", help="Show symlink vs diverged status across agents")
+
+    p_div = sub.add_parser("diverge", help="Copy a canonical skill to an agent for customization")
+    p_div.add_argument("skill")
+    p_div.add_argument("agent", choices=list(AGENTS.keys()))
+
+    p_diff = sub.add_parser("diff", help="Diff diverged agent skill against canonical")
+    p_diff.add_argument("skill")
+    p_diff.add_argument("agent", nargs="?", choices=list(AGENTS.keys()))
+
+    p_prom = sub.add_parser("promote", help="Promote diverged skill back to canonical")
+    p_prom.add_argument("skill")
+    p_prom.add_argument("agent", choices=list(AGENTS.keys()))
+
+    sub.add_parser("check", help="Validate YAML frontmatter and symlinks")
+
+    args = parser.parse_args()
+    canonical_root = Path(args.root).expanduser()
+    skills_dir = canonical_root / "skills"
+    agent_dirs = get_agent_map(canonical_root)
+
+    if args.command == "sync":
+        return cmd_sync(skills_dir, agent_dirs, args.skill)
+    if args.command == "status":
+        return cmd_status(skills_dir, agent_dirs)
+    if args.command == "diverge":
+        return cmd_diverge(skills_dir, agent_dirs, args.skill, args.agent)
+    if args.command == "diff":
+        return cmd_diff(skills_dir, agent_dirs, args.skill, args.agent)
+    if args.command == "promote":
+        return cmd_promote(skills_dir, agent_dirs, args.skill, args.agent)
+    if args.command == "check":
+        return cmd_check(skills_dir, agent_dirs)
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

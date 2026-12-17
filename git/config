@@ -1,0 +1,44 @@
+[user]
+	name = John Buhay
+	email = buhaydev@gmail.com
+	signingkey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPMr9rGyV8KNbB0yXVg2Bp1a+ENJgMRVFBzwaR608kon buhaydev@gmail.com"
+
+[credential "https://github.com"]
+	helper = !/opt/homebrew/bin/gh auth git-credential
+
+[gpg]
+	format = ssh
+
+[gpg "ssh"]
+	program = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+	allowedSignersFile = "~/.ssh/allowed_signers"
+
+[commit]
+	gpgsign = true
+
+[tag]
+	gpgSign = true
+
+[init]
+	defaultBranch = main
+
+[pull]
+	rebase = true
+
+[rebase]
+	autoStash = true
+
+[merge]
+	conflictstyle = diff3
+
+[diff]
+	colorMoved = default
+
+[push]
+	autoSetupRemote = true
+
+[core]
+	excludesfile = "~/.config/git/ignore"
+
+[url "ssh://git@github.com/"]
+	insteadof = "https://github.com/"
