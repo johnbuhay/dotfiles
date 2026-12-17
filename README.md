@@ -1,4 +1,4 @@
-# SRE & Platform Engineering Dotfiles (`sre-dotfiles`)
+# SRE & Platform Engineering Dotfiles (`dotfiles`)
 
 Portable, zero-secret workstation and AI agent configuration for **macOS Apple Silicon (M5)** and **Ubuntu Linux**, built for a Principal Full-Stack & Site Reliability Engineer working across **Go, Python 3.12+, native containers, Kubernetes/CNCF, GitHub, Atlassian JIRA/Confluence, Slack, and 1Password**.
 

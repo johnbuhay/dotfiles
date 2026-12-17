@@ -17,7 +17,8 @@ if [[ -f /usr/share/bash-completion/bash_completion ]]; then
   source /usr/share/bash-completion/bash_completion
 fi
 
-command -v kubectl >/dev/null 2>&1 && source <(kubectl completion bash)
+# command -v kubectl >/dev/null 2>&1 && source <(kubectl completion bash)
+[[ -f "$HOME/.config/shell/.zsh/completions/kubectl.bash" ]] && source "$HOME/.config/shell/.zsh/completions/kubectl.bash"
 
 # Prompt
 [[ -f "$HOME/.config/shell/prompt.sh" ]] && source "$HOME/.config/shell/prompt.sh"
