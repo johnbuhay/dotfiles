@@ -26,22 +26,20 @@ link_file() {
 log "Installing dotfiles from $DOTFILES_DIR on $OS_NAME..."
 
 # 1. Shell & Oh My Posh
-mkdir -p "$HOME/.config/shell" "$HOME/.config/oh-my-posh"
-link_file "$DOTFILES_DIR/shell/zshrc" "$HOME/.zshrc"
-link_file "$DOTFILES_DIR/shell/bashrc" "$HOME/.bashrc"
-link_file "$DOTFILES_DIR/shell/exports.sh" "$HOME/.config/shell/exports.sh"
-link_file "$DOTFILES_DIR/shell/aliases.sh" "$HOME/.config/shell/aliases.sh"
-link_file "$DOTFILES_DIR/shell/functions.sh" "$HOME/.config/shell/functions.sh"
-link_file "$DOTFILES_DIR/shell/prompt.sh" "$HOME/.config/shell/prompt.sh"
-link_file "$DOTFILES_DIR/oh-my-posh/sre.omp.json" "$HOME/.config/oh-my-posh/sre.omp.json"
+
+# 1a. Shell
+. ./git/install.sh # POSIX-compliant dot syntax
+
+# 1b. Oh My Posh
+. ./oh-my-posh/install.sh
 
 # 2. Git & SSH
-mkdir -p "$HOME/.config/git" "$HOME/.ssh"
-chmod 700 "$HOME/.ssh"
-link_file "$DOTFILES_DIR/git/config" "$HOME/.gitconfig"
-link_file "$DOTFILES_DIR/git/ignore_global" "$HOME/.config/git/ignore"
-link_file "$DOTFILES_DIR/ssh/config" "$HOME/.ssh/config"
-chmod 600 "$DOTFILES_DIR/ssh/config"
+
+# 2a. Git
+. ./git/install.sh
+
+# 2b. SSH
+. ./ssh/install.sh
 
 # 3. CLIs in ~/.local/bin
 mkdir -p "$HOME/.local/bin"

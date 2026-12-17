@@ -1,0 +1,43 @@
+[alias]
+  # Daily status and staging
+  st = status -sb
+  a = add
+  aa = add --all
+  ap = add --patch
+
+  # Commits (signed automatically when commit.gpgsign = true is set)
+  c = commit
+  cm = commit -m
+  amend = commit --amend --no-edit
+  amend-edit = commit --amend
+  wip = commit -am "wip: temporary checkpoint" --no-verify
+
+  # Branching and navigation (modern switch/restore instead of checkout)
+  sw = switch
+  swc = switch -c
+  br = branch -vv
+  rs = restore
+  rss = restore --staged
+
+  # Syncing and safe force-pushing
+  f = fetch --all --prune
+  pl = pull --rebase --autostash
+  p = push
+  pu = push -u origin HEAD
+  pf = push --force-with-lease --force-if-includes
+
+  # Readable logs and diffs
+  lg = log --graph --decorate --oneline --all -n 25
+  l = log --pretty=format:'%C(yellow)%h%Creset %C(cyan)%ad%Creset %s %C(green)(%an)%Creset%C(auto)%d%Creset' --date=short -n 20
+  d = diff
+  ds = diff --staged
+  last = log -1 HEAD --stat
+
+  # Undoing and rebasing
+  undo = reset --soft HEAD~1
+  unstage = restore --staged .
+  rb = rebase
+  rbi = rebase -i
+  rbc = rebase --continue
+  rba = rebase --abort
+  gone = !git fetch -p && git branch -vv | awk '/: gone]/{print $1}' | xargs -r git branch -D

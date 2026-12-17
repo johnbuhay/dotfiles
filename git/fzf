@@ -1,0 +1,30 @@
+[alias]
+  # Fuzzy-pick a local branch (sorted by most recent commit) and switch to it
+  fsw = "!f() { \
+    local br; \
+    br=$(git branch --sort=-committerdate --format='%(refname:short)' \
+      | fzf --height=50% --reverse --border \
+            --preview='git log --oneline --decorate --color=always -n 20 {}') && \
+    git switch \"$br\"; \
+  }; f"
+
+  # Fuzzy-pick a local or remote branch (creates a tracking branch for remotes)
+  fswr = "!f() { \
+    local br; \
+    br=$(git branch -a --sort=-committerdate --format='%(refname:short)' \
+      | grep -v '/HEAD$' \
+      | fzf --height=50% --reverse --border \
+            --preview='git log --oneline --decorate --color=always -n 20 {}') && \
+    git switch \"${br#origin/}\"; \
+  }; f"
+
+  # Fuzzy-browse commit history with a live diff preview; press Enter to inspect full commit
+  flog = "!f() { \
+    git log --graph --color=always \
+      --format='%C(yellow)%h%Creset %C(cyan)%ad%Creset %s %C(green)(%an)%Creset%C(auto)%d%Creset' \
+      --date=short \"$@\" \
+      | fzf --ansi --no-sort --reverse --tiebreak=index --height=80% --border \
+            --preview=\"echo {} | grep -oE '[a-f0-9]{7,40}' | head -n1 | xargs -r git show --color=always\" \
+            --preview-window=right:55%:wrap \
+            --bind=\"enter:execute(echo {} | grep -oE '[a-f0-9]{7,40}' | head -n1 | xargs -r git show --color=always | less -R)\"; \
+  }; f"

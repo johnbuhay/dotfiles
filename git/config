@@ -42,3 +42,7 @@
 
 [url "ssh://git@github.com/"]
 	insteadof = "https://github.com/"
+
+[include]
+  path = ~/.config/git/aliases
+  path = ~/.config/git/fzf
