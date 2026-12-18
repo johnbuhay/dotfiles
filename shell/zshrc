@@ -21,3 +21,5 @@ autoload -Uz compinit && compinit -C
 
 # Prompt
 [[ -f "$HOME/.config/shell/prompt.sh" ]] && source "$HOME/.config/shell/prompt.sh"
+
+alias dot="cd ${HOME}/.dotfiles"

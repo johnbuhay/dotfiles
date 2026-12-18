@@ -1,3 +1,5 @@
+[ -d "$HOME/.config/shell" ]; echo Skip shell, already configured; return 0
+
 mkdir -p "$HOME/.config/shell"
 
 link_file "$DOTFILES_DIR/shell/zshrc" "$HOME/.zshrc"

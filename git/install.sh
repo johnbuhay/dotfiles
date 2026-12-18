@@ -1,4 +1,4 @@
-
+[ -d "$HOME/.config/git" ]; echo Skip git, already configured; return 0
 # Git
 mkdir -p "$HOME/.config/git"
 

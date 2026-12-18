@@ -1,11 +1,38 @@
 # shellcheck disable=SC2148
 
+## Content in folders
+### Getting info from a position in a folder.
+alias ll='ls -lah'
+alias lf='ls -alF'
+alias la='ls -A'
+alias ls='ls -CF'
+alias lt='ls --human-readable --size -1 -S --classify'
+alias lh='ls -ahlt'
+alias lu='du -sh * | sort -h'
+alias lt='ls -t -1 -long'
+alias lc='find . -type f | wc -l'
+alias ld='ls -d */'
+
 # Navigation & Core
-alias ll="ls -lah"
-alias la="ls -A"
 alias ..="cd .."
 alias ...="cd ../.."
+alias 3d="cd ../../.."
+alias 4d="cd ../../../.."
+alias 5d="cd ../../../../.."
+alias 6d="cd ../../../../../.."
+alias 7d="cd ../../../../../../.."
 alias grep="grep --color=auto"
+alias ports='nmap localhost'
+alias al="echo ------------Your curent aliases are:------------¡';alias"
+
+## Files, folders and resources
+alias fh='find . -name '
+alias untar='tar -zxvf $1'
+alias tar='tar -czvf $1'
+alias mnt="mount | awk -F' ' '{ printf \"%s\t%s\n\",\$1,\$3; }' | column -t | egrep ^/dev/ | sort"
+alias df="df -Tha --total"
+alias exp='nautilus .'
+alias std="stat -c '%y - %n' * | sort -r -t'-' -k1,1"
 
 # Git
 alias gs="git status -sb"

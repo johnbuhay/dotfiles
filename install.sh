@@ -28,7 +28,7 @@ log "Installing dotfiles from $DOTFILES_DIR on $OS_NAME..."
 # 1. Shell & Oh My Posh
 
 # 1a. Shell
-. ./git/install.sh # POSIX-compliant dot syntax
+. ./shell/install.sh # POSIX-compliant dot syntax
 
 # 1b. Oh My Posh
 . ./oh-my-posh/install.sh

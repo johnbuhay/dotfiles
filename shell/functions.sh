@@ -35,3 +35,29 @@ portcheck() {
   local port="${1:?Usage: portcheck <port>}"
   lsof -nP -iTCP:"$port" -sTCP:LISTEN
 }
+
+# Door to workspace from anywhere
+ws() {
+  cd ${HOME}/workspace
+}
+
+dot() {
+  cd "${HOME}/.dotfiles}"
+}
+
+# install_s() {
+#   usrbin_dir=${HOME}/bin
+#   scripts_dir="${1:-${HOME}/dotfiles}"
+
+#   [ -d "$usrbin_dir" ] || mkdir -pv $usrbin_dir
+
+
+#   scripts_list=$(find $scripts_dir -type f -name "*.sh")
+
+#   for each in $scripts_list; do
+#     script_exec=$(basename $each| sed 's@.sh@@g')
+#     [ -f $usrbin_dir/$script_exec ] || ln -sv $each $usrbin_dir/${script_exec}
+#   done
+
+#   rm -v $usrbin_dir/install-scripts
+# }
