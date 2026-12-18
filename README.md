@@ -58,3 +58,6 @@ oh-my-posh font install Meslo
    ```bash
    op-claude
    ```
+
+## Resources:
+  - https://dotfiles.github.io/
