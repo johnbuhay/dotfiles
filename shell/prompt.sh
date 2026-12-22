@@ -12,4 +12,25 @@ OH_MY_POSH_OPTS="--config=cloud-native-azure"
 # fi
 
 _SHELL="$(basename ${SHELL})"
-eval "$(oh-my-posh init $_SHELL ${OH_MY_POSH_OPTS:-})"
+
+# zsh: cache the `oh-my-posh init` output (saves ~50ms per shell). The cache is
+# rebuilt when the oh-my-posh binary is newer than it, when OH_MY_POSH_OPTS
+# changes (it is part of the file name), or when the script it sources is gone.
+# Delete ~/.cache/oh-my-posh/init-zsh-*.zsh to force a rebuild.
+if [[ -n "${ZSH_VERSION:-}" ]]; then
+  _omp_bin="$(command -v oh-my-posh)"
+  _omp_cache="${XDG_CACHE_HOME:-$HOME/.cache}/oh-my-posh/init-zsh-${OH_MY_POSH_OPTS//[^A-Za-z0-9._-]/_}.zsh"
+  _omp_build() {
+    mkdir -p "${_omp_cache:h}" &&
+      oh-my-posh init zsh ${OH_MY_POSH_OPTS:-} | sed 's/export POSH_SESSION_ID="[^"]*"; //' >"${_omp_cache}.$$" &&
+      mv "${_omp_cache}.$$" "$_omp_cache"
+  }
+  [[ -s "$_omp_cache" && ! "$_omp_bin" -nt "$_omp_cache" ]] || _omp_build
+  # the session id must be unique per shell, so it is set here, not cached
+  export POSH_SESSION_ID="$$-$RANDOM$RANDOM"
+  source "$_omp_cache" || { _omp_build && source "$_omp_cache"; }
+  unset _omp_bin _omp_cache
+  unfunction _omp_build
+else
+  eval "$(oh-my-posh init $_SHELL ${OH_MY_POSH_OPTS:-})"
+fi

@@ -1,4 +1,4 @@
-[ -d "$HOME/.config/shell" ]; echo Skip shell, already configured; return 0
+[ -d "$HOME/.config/shell" ] && {echo Skip shell, already configured; return 0}
 
 mkdir -p "$HOME/.config/shell"
 

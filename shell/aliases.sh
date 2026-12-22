@@ -56,3 +56,10 @@ alias skills-check="skills check"
 alias gskills-status="gskills status"
 alias gskills-sync="gskills sync"
 alias gskills-check="gskills check"
+
+# ascii splash
+alias clear='clear && printLogo'
+
+# navigation
+alias dot="cd ${HOME}/.dotfiles"
+alias ws="cd ${HOME}/workspace"

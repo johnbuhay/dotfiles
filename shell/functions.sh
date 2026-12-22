@@ -1,4 +1,9 @@
 # shellcheck disable=SC2148
+#
+printLogo() {
+  cat ${HOME}/workspace/assets/ascii.logo
+}
+
 # Run manage-skills against repo (.agents/skills) or fallback to global (~/.agents/skills)
 skills() {
   if [[ -x "./scripts/manage-skills" ]]; then
@@ -37,13 +42,13 @@ portcheck() {
 }
 
 # Door to workspace from anywhere
-ws() {
-  cd ${HOME}/workspace
-}
+# ws() {
+#   cd ${HOME}/workspace
+# }
 
-dot() {
-  cd "${HOME}/.dotfiles}"
-}
+# dot() {
+#   cd "${HOME}/.dotfiles}"
+# }
 
 # install_s() {
 #   usrbin_dir=${HOME}/bin
@@ -61,3 +66,7 @@ dot() {
 
 #   rm -v $usrbin_dir/install-scripts
 # }
+
+kdbg() { kubectl debug -n "${1:-K8S_NAMESPACE}" "${2:-K8S_POD}" -it --image="${3:-nicolaka/netshoot}" }
+
+screensaver() { open /System/Library/CoreServices/ScreenSaverEngine.app }
