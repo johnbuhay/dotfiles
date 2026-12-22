@@ -1,0 +1,14 @@
+# delta: syntax-highlighting pager for git diff/show/log -p (brew: git-delta)
+# Included from ~/.gitconfig. Navigate between files/hunks with n / N inside the pager.
+[core]
+	pager = delta
+
+[interactive]
+	diffFilter = delta --color-only
+
+[delta]
+	navigate = true
+	dark = true
+	line-numbers = true
+	syntax-theme = Monokai Extended
+	# side-by-side = true   # enable on wide terminals

@@ -35,6 +35,7 @@ if command -v uv >/dev/null 2>&1; then
 fi
 unset _uv_comp
 command -v fzf >/dev/null 2>&1 && source <(fzf --zsh)
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)" # z <partial-dir>, zi for interactive
 
 # =====
 
@@ -48,7 +49,14 @@ command -v fzf >/dev/null 2>&1 && source <(fzf --zsh)
 
 typeset -U path PATH   # de-duplicate PATH entries
 
-# Plugins (zsh-syntax-highlighting must be sourced last)
+# Plugins (order matters: syntax-highlighting, then history-substring-search, both last)
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=244'
+ZSH_AUTOSUGGEST_CLEAR_WIDGETS+=(history-substring-search-up history-substring-search-down)
 source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+source /opt/homebrew/share/zsh-history-substring-search/zsh-history-substring-search.zsh
+# Up/Down: cycle history entries that contain what is already typed
+bindkey '^[[A' history-substring-search-up;   bindkey '^[OA' history-substring-search-up
+bindkey '^[[B' history-substring-search-down; bindkey '^[OB' history-substring-search-down
+bindkey -M emacs '^P' history-substring-search-up
+bindkey -M emacs '^N' history-substring-search-down

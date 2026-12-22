@@ -6,10 +6,9 @@ alias ll='ls -lah'
 alias lf='ls -alF'
 alias la='ls -A'
 alias ls='ls -CF'
-alias lt='ls --human-readable --size -1 -S --classify'
 alias lh='ls -ahlt'
 alias lu='du -sh * | sort -h'
-alias lt='ls -t -1 -long'
+alias lt='ls -t -1 -l'
 alias lc='find . -type f | wc -l'
 alias ld='ls -d */'
 
@@ -23,16 +22,20 @@ alias 6d="cd ../../../../../.."
 alias 7d="cd ../../../../../../.."
 alias grep="grep --color=auto"
 alias ports='nmap localhost'
-alias al="echo ------------Your curent aliases are:------------¡';alias"
+alias al="echo '------------ Your current aliases are: ------------'; alias"
 
 ## Files, folders and resources
 alias fh='find . -name '
-alias untar='tar -zxvf $1'
-alias tar='tar -czvf $1'
 alias mnt="mount | awk -F' ' '{ printf \"%s\t%s\n\",\$1,\$3; }' | column -t | egrep ^/dev/ | sort"
-alias df="df -Tha --total"
-alias exp='nautilus .'
-alias std="stat -c '%y - %n' * | sort -r -t'-' -k1,1"
+if [[ "$OSTYPE" == darwin* ]]; then
+  alias df="df -h"
+  alias exp='open .'
+  alias std="stat -f '%Sm - %N' -t '%Y-%m-%d %H:%M:%S' * | sort -r"
+else
+  alias df="df -Tha --total"
+  alias exp='nautilus .'
+  alias std="stat -c '%y - %n' * | sort -r -t'-' -k1,1"
+fi
 
 # Git
 alias gs="git status -sb"
