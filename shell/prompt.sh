@@ -1,5 +1,12 @@
 
-OH_MY_POSH_OPTS="--config=cloud-native-azure"
+# Theme: ~/.config/oh-my-posh/<name>.omp.json. Swap with OH_MY_POSH_THEME=sre (or edit here).
+# The theme file is read at runtime, so edits to it apply without rebuilding the init cache.
+OH_MY_POSH_THEME="${OH_MY_POSH_THEME:-cloud-native-azure}"
+if [[ -f "$HOME/.config/oh-my-posh/${OH_MY_POSH_THEME}.omp.json" ]]; then
+  OH_MY_POSH_OPTS="--config=$HOME/.config/oh-my-posh/${OH_MY_POSH_THEME}.omp.json"
+else
+  OH_MY_POSH_OPTS="--config=${OH_MY_POSH_THEME}" # bundled theme name (fetched from GitHub)
+fi
 
 # shellcheck disable=SC2148
 # Initialize Oh My Posh across zsh (macOS) and bash (Ubuntu)

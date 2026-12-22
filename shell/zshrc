@@ -5,11 +5,6 @@
 
 # =====
 
-typeset -U path PATH   # de-duplicate PATH entries
-export PATH="/opt/homebrew/bin:${HOME}/.local/bin:$PATH"
-
-# =====
-
 # History settings
 # https://ohmyposh.dev/docs/faq#zsh-no-command-history-ctrlr-does-not-work
 HISTFILE=${HOME}/.zsh_history
@@ -23,9 +18,9 @@ setopt HIST_REDUCE_BLANKS HIST_VERIFY
 
 # Command completion (compinit must run before anything that calls compdef)
 eval "$(/opt/homebrew/bin/brew shellenv zsh)"
-# FPATH="/opt/homebrew/share/zsh-completions:$FPATH"
+
 # shellcheck disable=SC2206
-fpath=(~/.zsh/completions $fpath)
+fpath=(~/.zsh/completions /opt/homebrew/share/zsh-completions $fpath)
 autoload -Uz compinit && compinit -C # -u
 autoload -U +X bashcompinit && bashcompinit
 
@@ -41,11 +36,6 @@ fi
 unset _uv_comp
 command -v fzf >/dev/null 2>&1 && source <(fzf --zsh)
 
-# kubectl & gh completions if installed
-# moved to shell/completions/<tool_name>
-# command -v kubectl >/dev/null 2>&1 && source <(kubectl completion zsh)
-# command -v gh >/dev/null 2>&1 && eval "$(gh completion -s zsh)"
-
 # =====
 
 # Prompt
@@ -53,3 +43,12 @@ command -v fzf >/dev/null 2>&1 && source <(fzf --zsh)
 
 # Work
 [[ -f "$HOME/.config/shell/wbdrc.sh" ]] && source "$HOME/.config/shell/wbdrc.sh"
+
+# =====
+
+typeset -U path PATH   # de-duplicate PATH entries
+
+# Plugins (zsh-syntax-highlighting must be sourced last)
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=244'
+source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
