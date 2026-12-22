@@ -3,23 +3,53 @@
 [[ -f "$HOME/.config/shell/aliases.sh" ]] && source "$HOME/.config/shell/aliases.sh"
 [[ -f "$HOME/.config/shell/functions.sh" ]] && source "$HOME/.config/shell/functions.sh"
 
-# History settings
-HISTFILE="$HOME/.zsh_history"
-HISTSIZE=50000
-SAVEHIST=50000
-setopt HIST_IGNORE_ALL_DUPS HIST_FIND_NO_DUPS SHARE_HISTORY INC_APPEND_HISTORY
+# =====
 
-# Completion
+typeset -U path PATH   # de-duplicate PATH entries
+export PATH="/opt/homebrew/bin:${HOME}/.local/bin:$PATH"
+
+# =====
+
+# History settings
+# https://ohmyposh.dev/docs/faq#zsh-no-command-history-ctrlr-does-not-work
+HISTFILE=${HOME}/.zsh_history
+HISTSIZE=100000
+SAVEHIST=100000
+setopt HIST_IGNORE_ALL_DUPS HIST_FIND_NO_DUPS SHARE_HISTORY INC_APPEND_HISTORY
+setopt EXTENDED_HISTORY HIST_EXPIRE_DUPS_FIRST HIST_IGNORE_SPACE
+setopt HIST_REDUCE_BLANKS HIST_VERIFY
+
+# =====
+
+# Command completion (compinit must run before anything that calls compdef)
+eval "$(/opt/homebrew/bin/brew shellenv zsh)"
+# FPATH="/opt/homebrew/share/zsh-completions:$FPATH"
 # shellcheck disable=SC2206
 fpath=(~/.zsh/completions $fpath)
-autoload -Uz compinit && compinit -C
+autoload -Uz compinit && compinit -C # -u
+autoload -U +X bashcompinit && bashcompinit
+
+eval "$(${HOME}/.local/bin/mise activate zsh)"
+# uv completion script is static: cache it, rebuild when the uv binary is newer
+_uv_comp="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/uv-completion.zsh"
+if command -v uv >/dev/null 2>&1; then
+  if [[ ! -s "$_uv_comp" || "$(command -v uv)" -nt "$_uv_comp" ]]; then
+    mkdir -p "${_uv_comp:h}" && uv --generate-shell-completion zsh >"$_uv_comp"
+  fi
+  source "$_uv_comp"
+fi
+unset _uv_comp
+command -v fzf >/dev/null 2>&1 && source <(fzf --zsh)
 
 # kubectl & gh completions if installed
 # moved to shell/completions/<tool_name>
 # command -v kubectl >/dev/null 2>&1 && source <(kubectl completion zsh)
 # command -v gh >/dev/null 2>&1 && eval "$(gh completion -s zsh)"
 
+# =====
+
 # Prompt
 [[ -f "$HOME/.config/shell/prompt.sh" ]] && source "$HOME/.config/shell/prompt.sh"
 
-alias dot="cd ${HOME}/.dotfiles"
+# Work
+[[ -f "$HOME/.config/shell/wbdrc.sh" ]] && source "$HOME/.config/shell/wbdrc.sh"
